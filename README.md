@@ -1,2 +1,72 @@
-# GitProject-AdvProg
-Project for Advanced Programming
+# Liczenie osób na zdjęciu – API z kolejką (wersja na 5)
+
+**Technologie:** Python, Flask (API), RabbitMQ + pika (kolejka), OpenCV (wykrywanie osób), SQLite (statusy zadań, wbudowany w Pythona).
+
+**Algorytm:** HOG + SVM (Dalal & Triggs, 2005). To klasyczny detektor pieszych, który jest wbudowany w OpenCV (`cv2.HOGDescriptor_getDefaultPeopleDetector`). Nakładające się prostokąty usuwa Non-Maximum Suppression. Wokół każdej wykrytej osoby rysowany jest prostokąt, a wynikowe zdjęcie zapisuje się w `output/`.
+
+## Struktura
+
+| Plik | Co robi |
+|---|---|
+| `app.py` | API: 3 endpointy kolejkujące i endpoint statusu |
+| `worker.py` | konsumer kolejki; `python worker.py 8` uruchamia 8 równoległych konsumerów |
+| `detector.py` | wykrywanie osób (HOG) i rysowanie prostokątów |
+| `common.py` | konfiguracja, baza zadań SQLite, wysyłanie na kolejkę |
+| `demo_1000.py` | skrypt na prezentację: kolejkuje 1000 zdjęć przez API |
+| `docker-compose.yml` | RabbitMQ z dashboardem |
+
+## Endpointy
+
+| Metoda | Adres | Opis |
+|---|---|---|
+| GET | `/api/count/local?path=<ścieżka>` | zdjęcie z dysku → zwraca `task_id` |
+| GET | `/api/count/url?url=<adres>` | zdjęcie z Internetu → zwraca `task_id` |
+| POST | `/api/count/upload` (form-data, pole `image`) | przesłane zdjęcie → zwraca `task_id` |
+| GET | `/api/tasks/<task_id>` | status (`queued` / `processing` / `done` / `error`) i `people_count` |
+
+## Uruchomienie
+
+```bash
+# 1. Zależności
+pip install -r requirements.txt
+
+# 2. RabbitMQ z dashboardem (Docker)
+docker compose up -d
+#    bez Dockera (Mac):  brew install rabbitmq && brew services start rabbitmq
+#    dashboard (Management Plugin) jest wtedy włączony domyślnie
+#    dashboard: http://localhost:15672   login: guest / guest
+
+# 3. API (terminal 1)
+python app.py
+
+# 4. Konsumery (terminal 2): tyle, ile masz rdzeni, np. 8
+python worker.py 8
+```
+
+## Przykłady
+
+```bash
+curl "http://localhost:5000/api/count/local?path=images/ludzie.jpg"
+# {"status": "queued", "task_id": "6c57..."}
+
+curl "http://localhost:5000/api/count/url?url=https://adres.pl/zdjecie.jpg"
+
+curl -X POST -F "image=@images/ludzie.jpg" http://localhost:5000/api/count/upload
+
+curl http://localhost:5000/api/tasks/6c57...
+# {"status": "done", "people_count": 4, "output_path": ".../output/6c57....jpg", ...}
+```
+
+## Prezentacja (1000 zdjęć + wykresy)
+
+1. Wrzuć kilka lub kilkanaście zdjęć z ludźmi do folderu `images/` (skrypt będzie je powtarzał, aż uzbiera 1000).
+2. Otwórz dashboard http://localhost:15672, zakładka **Queues → people_count**. Widać tam wykresy *Queued messages* i *Message rates* (publish / deliver / ack).
+3. Uruchom `python worker.py 8` (albo więcej, zależnie od liczby rdzeni).
+4. W osobnym terminalu:
+   ```bash
+   python demo_1000.py images 1000 "https://adres-dowolnego-zdjecia.jpg"
+   ```
+   3. argument (adres zdjęcia) jest opcjonalny. Gdy go podasz, co 10. zadanie pójdzie przez endpoint `/url`, połowa przez `/upload`, a reszta przez `/local`.
+5. Na dashboardzie widać skok publikowania (1000 wiadomości), a potem równomierne konsumowanie przez wszystkich konsumerów. Liczba konsumerów jest widoczna w zakładce *Consumers*.
+
+**Wskazówka:** żeby lepiej było widać kolejkę na wykresie, najpierw zakolejkuj 1000 zdjęć z wyłączonymi workerami, a dopiero potem uruchom `python worker.py 8`.

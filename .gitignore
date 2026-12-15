@@ -1,0 +1,4 @@
+tasks.db*
+uploads/
+output/
+__pycache__/
