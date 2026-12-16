@@ -20,7 +20,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 API = "http://localhost:5000/api"
-SAMPLE_URL = None  # ustawiany z 3. argumentu
+SAMPLE_URL = None  # 3 argument
 
 
 def get(path):
@@ -70,7 +70,7 @@ def main():
     files = sorted(
         os.path.join(folder, f)
         for f in os.listdir(folder)
-        if f.lower().endswith((".jpg", ".jpeg", ".png", ".bmp"))
+        if f.lower().endswith((".jpg", ".jpeg", ".png"))
     )
     if not files:
         sys.exit(f"Brak zdjęć w folderze {folder}")
