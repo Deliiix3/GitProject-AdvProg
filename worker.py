@@ -38,7 +38,9 @@ def handle_message(channel, method, properties, body):
     try:
         image = load_image(msg["type"], msg["source"])
         count, result_image = detect_people(image)
-        out_path = os.path.abspath(os.path.join(OUTPUT_DIR, f"{task_id}.jpg"))
+        out_path = os.path.abspath(
+            os.path.join(OUTPUT_DIR, f"{task_id}-{count}.jpg")
+        )
         cv2.imwrite(out_path, result_image)
         update_task(
             task_id,
@@ -47,7 +49,7 @@ def handle_message(channel, method, properties, body):
             output_path=out_path,
             finished_at=now(),
         )
-        print(f"[{os.getpid()}] {task_id}: {count} osób")
+        print(f"[{os.getpid()}] {task_id}: {count} osób -> {out_path}")
     except Exception as e:
         update_task(task_id, status="error", error=str(e), finished_at=now())
         print(f"[{os.getpid()}] {task_id}: błąd – {e}")
