@@ -1,6 +1,20 @@
 from typing import Optional
 
 
+class User:
+    def __init__(
+        self,
+        username: str,
+        hashed_password: str,
+        roles: list[str],
+        id: Optional[int] = None,
+    ):
+        self.id = id
+        self.username = username
+        self.hashed_password = hashed_password
+        self.roles = roles
+
+
 class Movie:
     def __init__(self, movieId: int, title: str, genres: str):
         self.movieId = movieId
