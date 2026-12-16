@@ -1,6 +1,6 @@
 # Liczenie osób na zdjęciu – API z kolejką (wersja na 5)
 
-**Technologie:** Python, Flask (API), RabbitMQ + pika (kolejka), OpenCV (wykrywanie osób), SQLite (statusy zadań, wbudowany w Pythona).
+**Biblioteki:** Python, Flask (API), RabbitMQ + pika (kolejka), OpenCV (wykrywanie osób), SQLite (statusy zadań, wbudowany w Pythona).
 
 **Wykrywanie osób:** gotowe, wytrenowane modele uruchamiane przez moduł `cv2.dnn` z OpenCV. Domyślnie sieć **YOLOX** (ONNX). Do wyboru są też modele z [TensorFlow Object Detection API](https://github.com/opencv/opencv/wiki/TensorFlow-Object-Detection-API) oraz klasyczny HOG + SVM z [artykułu thedatafrog](https://thedatafrog.com/en/articles/human-detection-video/). Zdjęcie jest dodatkowo dzielone na kafelki (2x2), dzięki czemu wykrywane są też małe osoby w tłumie. Nakładające się ramki usuwa Non-Maximum Suppression. Wokół każdej osoby rysowany jest prostokąt, a wynikowe zdjęcie zapisuje się w `output/`.
 
@@ -23,10 +23,6 @@ python worker.py 4
 # szybciej, np. do demo na 1000 zdjęć
 PEOPLE_MODEL=yolox_s PEOPLE_TILES=1 python worker.py 8
 ```
-
-Na Windowsie w PowerShellu: `$env:PEOPLE_MODEL="yolox_s"; $env:PEOPLE_TILES="1"; python worker.py 8`.
-
-Przybliżone czasy jednego zdjęcia na jednym rdzeniu (zdjęcia 0,5-5 Mpx): `yolox_m` 2x2 ok. 8 s, `yolox_m` 3x3 ok. 15 s, `yolox_s` 2x2 ok. 3 s, `yolox_s` bez kafelków poniżej 1 s. Modele `faster_rcnn` i `ssd_mobilenet` pobierają się z TensorFlow Model Zoo.
 
 ## Struktura
 
@@ -84,8 +80,8 @@ curl http://localhost:5000/api/tasks/6c57...
 ## Prezentacja (1000 zdjęć + wykresy)
 
 1. Wrzuć kilka lub kilkanaście zdjęć z ludźmi do folderu `images/` (skrypt będzie je powtarzał, aż uzbiera 1000).
-2. Otwórz dashboard http://localhost:15672, zakładka **Queues → people_count**. Widać tam wykresy *Queued messages* i *Message rates* (publish / deliver / ack).
-3. Uruchom `PEOPLE_MODEL=yolox_s PEOPLE_TILES=1 python worker.py 8` (szybszy wariant na demo; albo więcej workerów, zależnie od liczby rdzeni).
+2. Otwórz dashboard na http://localhost:15672, zakładka **Queues → people_count**. Widać tam wykresy *Queued messages* i *Message rates* (publish / deliver / ack).
+3. Uruchomić `PEOPLE_MODEL=yolox_s PEOPLE_TILES=1 python worker.py 8` (szybszy wariant na demo).
 4. W osobnym terminalu:
    ```bash
    python demo_1000.py images 1000 "https://adres-dowolnego-zdjecia.jpg"
