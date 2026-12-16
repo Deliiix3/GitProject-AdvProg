@@ -1,3 +1,4 @@
 flask
 pika
 opencv-python<5
+numpy

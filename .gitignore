@@ -1,4 +1,5 @@
 tasks.db*
+models/
 uploads/
 output/
 __pycache__/

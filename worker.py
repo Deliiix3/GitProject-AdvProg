@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from common import OUTPUT_DIR, QUEUE_NAME, connect, init_db, now, update_task
-from detector import detect_people
+from detector import detect_people, get_detector, prepare
 
 
 def load_image(source_type, source):
@@ -60,6 +60,7 @@ def run_worker():
     cv2.setNumThreads(
         1
     )  # każdy proces na jednym rdzeniu – równoległość daje liczba workerów
+    get_detector()  # model ładuje się raz, przy starcie workera
     conn, channel = connect()
     channel.basic_qos(prefetch_count=1)  # worker bierze 1 zadanie naraz
     channel.basic_consume(queue=QUEUE_NAME, on_message_callback=handle_message)
@@ -72,6 +73,7 @@ def run_worker():
 
 if __name__ == "__main__":
     init_db()
+    prepare()  # pobiera model (tylko za pierwszym razem)
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     workers = [Process(target=run_worker) for _ in range(n)]
     for w in workers:
