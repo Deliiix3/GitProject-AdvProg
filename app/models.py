@@ -17,8 +17,14 @@ class Link:
 
 class Rating:
     def __init__(
-        self, userId: int, movieId: int, rating: float, timestamp: int
+        self,
+        userId: int,
+        movieId: int,
+        rating: float,
+        timestamp: int,
+        ratingId: Optional[int] = None,
     ):
+        self.ratingId = ratingId
         self.userId = userId
         self.movieId = movieId
         self.rating = rating
@@ -26,7 +32,15 @@ class Rating:
 
 
 class Tag:
-    def __init__(self, userId: int, movieId: int, tag: str, timestamp: int):
+    def __init__(
+        self,
+        userId: int,
+        movieId: int,
+        tag: str,
+        timestamp: int,
+        tagId: Optional[int] = None,
+    ):
+        self.tagId = tagId
         self.userId = userId
         self.movieId = movieId
         self.tag = tag

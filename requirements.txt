@@ -1,6 +1,8 @@
 fastapi
 uvicorn
 requests
+pytest
+httpx
 # analiza zdjęć i kolejka (zadania z /analyze_img)
 opencv-python-headless<5
 numpy

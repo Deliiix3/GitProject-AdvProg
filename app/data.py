@@ -13,7 +13,7 @@ def _read_rows(file_name: str):
 
 
 @lru_cache(maxsize=None)
-def load_movies() -> list:
+def load_movies() -> list[Movie]:
     return [
         Movie(int(row["movieId"]), row["title"], row["genres"])
         for row in _read_rows("movies.csv")
@@ -21,7 +21,7 @@ def load_movies() -> list:
 
 
 @lru_cache(maxsize=None)
-def load_links() -> list:
+def load_links() -> list[Link]:
     return [
         Link(
             int(row["movieId"]),
@@ -33,26 +33,28 @@ def load_links() -> list:
 
 
 @lru_cache(maxsize=None)
-def load_ratings() -> list:
+def load_ratings() -> list[Rating]:
     return [
         Rating(
             int(row["userId"]),
             int(row["movieId"]),
             float(row["rating"]),
             int(row["timestamp"]),
+            ratingId=idx,
         )
-        for row in _read_rows("ratings.csv")
+        for idx, row in enumerate(_read_rows("ratings.csv"), start=1)
     ]
 
 
 @lru_cache(maxsize=None)
-def load_tags() -> list:
+def load_tags() -> list[Tag]:
     return [
         Tag(
             int(row["userId"]),
             int(row["movieId"]),
             row["tag"],
             int(row["timestamp"]),
+            tagId=idx,
         )
-        for row in _read_rows("tags.csv")
+        for idx, row in enumerate(_read_rows("tags.csv"), start=1)
     ]
